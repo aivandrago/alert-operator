@@ -1,0 +1,75 @@
+apiVersion: v2
+name: alert-operator
+description: Kubernetes operator that keeps a read-only inventory of your Prometheus alert rules with an owner and a quality verdict for each
+type: application
+version: 1.0.0
+appVersion: "1.0.0"
+kubeVersion: ">=1.30.0-0"
+keywords:
+  - prometheus
+  - alertmanager
+  - alerting
+  - prometheus-operator
+  - inventory
+  - observability
+home: https://hypersurgery.dev/alert-operator/
+sources:
+  - https://github.com/aivandrago/alert-operator
+maintainers:
+  - name: Ivan Drago
+    email: feverondiva@proton.me
+    url: https://github.com/aivandrago
+annotations:
+  artifacthub.io/license: Apache-2.0
+  artifacthub.io/operator: "true"
+  artifacthub.io/operatorCapabilities: Basic Install
+  artifacthub.io/category: monitoring-logging
+  artifacthub.io/prerelease: "false"
+  artifacthub.io/images: |
+    - name: alert-operator
+      image: ghcr.io/aivandrago/alert-operator:1.0.0
+      platforms:
+        - linux/amd64
+        - linux/arm64
+  artifacthub.io/links: |
+    - name: Documentation
+      url: https://github.com/aivandrago/alert-operator/blob/main/docs/install.md
+    - name: Source
+      url: https://github.com/aivandrago/alert-operator
+    - name: support
+      url: https://github.com/aivandrago/alert-operator/issues
+  artifacthub.io/changes: |
+    - kind: added
+      description: API alerts.hypersurgery.dev/v1 for AlertScope, AlertRule and AlertSilence, served and stored, with the same fields as v1alpha1; v1alpha1 stays served for all of 1.x, deprecated
+    - kind: added
+      description: Storage migration on upgrade from 0.x, run by the leader - every object rewritten at v1, status.storedVersions trimmed to v1, Event StorageVersionMigrated, metrics hs_alert_crd_stored_versions and hs_alert_storage_migration_rewritten_objects_total
+    - kind: added
+      description: Compatibility promises for 1.x (API, finding codes, metrics, values, hsalert), each held by a test, and an upgrade test from the published 0.3.0 in CI
+    - kind: added
+      description: OLM bundle ghcr.io/aivandrago/alert-operator-bundle, signed, installed through OLM in CI; every manager flag can also be set by an ALERT_OPERATOR_ environment variable
+    - kind: changed
+      description: The chart's RBAC lets the operator read its three CRDs and update their status (resourceNames limited to them), for the storage migration
+  artifacthub.io/crdsExamples: |
+    - apiVersion: alerts.hypersurgery.dev/v1
+      kind: AlertScope
+      metadata:
+        name: main
+      spec:
+        prometheus:
+          url: http://prometheus-operated.monitoring.svc:9090
+          resourceRef: { namespace: monitoring, name: k8s }
+        alertmanager:
+          url: http://alertmanager-operated.monitoring.svc:9093
+  artifacthub.io/crds: |
+    - kind: AlertScope
+      version: v1
+      name: alertscopes.alerts.hypersurgery.dev
+      description: Where to read alert rules from and how to judge them
+    - kind: AlertRule
+      version: v1
+      name: alertrules.alerts.hypersurgery.dev
+      description: Read-only mirror of one alerting rule with its owner and quality verdict
+    - kind: AlertSilence
+      version: v1
+      name: alertsilences.alerts.hypersurgery.dev
+      description: An Alertmanager silence declared as code, with owner, reason and mandatory end

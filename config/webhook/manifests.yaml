@@ -1,0 +1,32 @@
+# The validating webhook for PrometheusRule objects (docs/validation.md), as the OLM bundle ships
+# it. The Helm chart renders the same webhook from charts/alert-operator/templates/webhook.yaml.
+# Under OLM, OLM issues the serving certificate, mounts it where the manager looks for it
+# (/tmp/k8s-webhook-server/serving-certs) and injects its CA here.
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingWebhookConfiguration
+metadata:
+  name: validating-webhook-configuration
+webhooks:
+  - name: prometheusrules.alerts.hypersurgery.dev
+    admissionReviewVersions: [v1]
+    sideEffects: None
+    # An operator that is down or being upgraded never blocks a PrometheusRule change
+    # (docs/design.md §10.4).
+    failurePolicy: Ignore
+    timeoutSeconds: 5
+    clientConfig:
+      service:
+        name: webhook-service
+        namespace: system
+        path: /validate-monitoring-coreos-com-v1-prometheusrule
+    # Namespaces labelled alerts.hypersurgery.dev/validation=off are never sent.
+    namespaceSelector:
+      matchExpressions:
+        - key: alerts.hypersurgery.dev/validation
+          operator: NotIn
+          values: ["off"]
+    rules:
+      - apiGroups: [monitoring.coreos.com]
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [prometheusrules]

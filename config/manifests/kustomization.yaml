@@ -1,0 +1,49 @@
+# The OLM bundle's input (docs/olm.md): `make bundle` builds this and hands it to operator-sdk
+# generate bundle, which turns the Deployment, RBAC, webhook configuration and CRDs into a
+# ClusterServiceVersion.
+#
+# It is config/default with the PrometheusRule webhook on. Under OLM, OLM issues and rotates the
+# webhook's serving certificate, mounts it at /tmp/k8s-webhook-server/serving-certs (the
+# manager's default --webhook-cert-path) and injects its CA into the webhook configuration. The
+# CRDs convert with the None strategy (docs/design.md §12), so there is no conversion webhook.
+resources:
+- bases/alert-operator.clusterserviceversion.yaml
+- ../default
+- ../webhook
+- ../samples
+- ../scorecard
+
+patches:
+# The webhook is served under OLM (the Helm chart leaves it opt-in): warn mode by default, so
+# installing the operator never refuses anyone's PrometheusRule (docs/validation.md).
+- target:
+    kind: Deployment
+    name: alert-operator-controller-manager
+  patch: |-
+    - op: add
+      path: /spec/template/spec/containers/0/args/-
+      value: --enable-webhook
+    - op: add
+      path: /spec/template/spec/containers/0/ports
+      value:
+      - containerPort: 9443
+        name: webhook-server
+        protocol: TCP
+# A bundle may not carry a ValidatingAdmissionPolicy (OLM installs a fixed set of kinds), so the
+# AlertRule protection of config/policy is left out; docs/olm.md says how to apply it.
+- target:
+    kind: ValidatingAdmissionPolicy
+  patch: |-
+    $patch: delete
+    apiVersion: admissionregistration.k8s.io/v1
+    kind: ValidatingAdmissionPolicy
+    metadata:
+      name: unused
+- target:
+    kind: ValidatingAdmissionPolicyBinding
+  patch: |-
+    $patch: delete
+    apiVersion: admissionregistration.k8s.io/v1
+    kind: ValidatingAdmissionPolicyBinding
+    metadata:
+      name: unused

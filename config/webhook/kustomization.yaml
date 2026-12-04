@@ -1,0 +1,7 @@
+# The PrometheusRule webhook for the OLM bundle (config/manifests). Named and namespaced like
+# config/default, which it is built next to.
+namespace: alert-operator-system
+namePrefix: alert-operator-
+resources:
+- manifests.yaml
+- service.yaml
