@@ -1,0 +1,18 @@
+# Tells operator-sdk which Deployment serves the webhook and on which port. OLM creates a Service
+# of its own for it, so `make bundle` drops this one from the bundle.
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app.kubernetes.io/name: alert-operator
+    app.kubernetes.io/managed-by: kustomize
+  name: webhook-service
+  namespace: system
+spec:
+  ports:
+    - port: 443
+      protocol: TCP
+      targetPort: 9443
+  selector:
+    control-plane: controller-manager
+    app.kubernetes.io/name: alert-operator
