@@ -1,5 +1,11 @@
 # alert-operator
 
+[![CI](https://github.com/aivandrago/alert-operator/actions/workflows/ci.yml/badge.svg)](https://github.com/aivandrago/alert-operator/actions/workflows/ci.yml)
+[![Security](https://github.com/aivandrago/alert-operator/actions/workflows/security.yml/badge.svg)](https://github.com/aivandrago/alert-operator/actions/workflows/security.yml)
+[![CodeQL](https://github.com/aivandrago/alert-operator/actions/workflows/codeql.yml/badge.svg)](https://github.com/aivandrago/alert-operator/actions/workflows/codeql.yml)
+[![gitleaks](https://github.com/aivandrago/alert-operator/actions/workflows/gitleaks.yml/badge.svg)](https://github.com/aivandrago/alert-operator/actions/workflows/gitleaks.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/aivandrago/alert-operator/badge)](https://scorecard.dev/viewer/?uri=github.com/aivandrago/alert-operator)
+
 A Kubernetes operator that keeps an always-current **inventory of your Prometheus alert rules
 with an owner and a quality verdict for each one**: which rules never loaded, which can never
 fire, which are noisy, flapping or permanently silenced, and which nobody owns.

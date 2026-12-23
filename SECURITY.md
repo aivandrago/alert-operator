@@ -2,7 +2,9 @@
 
 ## Reporting a vulnerability
 
-Please report privately rather than in a public issue: **security@hypersurgery.dev**.
+Please report privately rather than in a public issue: through GitHub private vulnerability
+reporting (**Security → Report a vulnerability** on the repository) or by e-mail to
+**security@hypersurgery.dev**.
 
 Include what the operator did, what an attacker could reach, and how to reproduce it. A redacted
 `AlertScope` and the RBAC in use help more than a stack trace. We aim to acknowledge within three
